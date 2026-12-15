@@ -8,6 +8,7 @@ const API_KEY = __ENV.API_KEY || 'demo-key';
 const JSON_HEADERS = { 'Content-Type': 'application/json', 'x-api-key': API_KEY };
 
 export const options = {
+  summaryTrendStats: ['avg', 'min', 'med', 'max', 'p(90)', 'p(95)', 'p(99)'],
   scenarios: {
     usuarios_concurrentes: {
       executor: 'ramping-vus',

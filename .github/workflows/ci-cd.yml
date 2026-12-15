@@ -23,8 +23,8 @@ jobs:
     name: 🧪 Pruebas funcionales (Newman)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -43,7 +43,7 @@ jobs:
             const n = (a) => (x.match(new RegExp(a+"=\"(\\d+)\"")) || [0,0])[1];
             console.log(`### 🧪 Newman\n| Tests | Fallidos | Errores |\n|---|---|---|\n| ${n("tests")} | ${n("failures")} | ${n("errors")} |`);
           ' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: newman-report
@@ -55,8 +55,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: functional-tests
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -81,7 +81,7 @@ jobs:
             const d = s.http_req_duration, f = s.http_req_failed;
             console.log(`### ⚡ k6\n| Requests | p(95) | p(99) | Error rate |\n|---|---|---|---|\n| ${s.http_reqs.count} | ${d["p(95)"].toFixed(2)} ms | ${(d["p(99)"]||0).toFixed(2)} ms | ${(f.value*100).toFixed(2)} % |`);
           ' >> "$GITHUB_STEP_SUMMARY" || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: k6-report
@@ -97,8 +97,8 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -106,7 +106,7 @@ jobs:
       - name: Nombre de imagen en minúsculas
         id: img
         run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: .
           push: true
@@ -156,8 +156,8 @@ jobs:
     needs: deploy
     if: needs.deploy.outputs.deployed == 'true'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -170,7 +170,7 @@ jobs:
       - uses: grafana/setup-k6-action@v1
       - name: k6 smoke contra producción
         run: k6 run -e BASE_URL="$APP_URL" tests/k6/smoke.js
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: smoke-report
@@ -189,9 +189,10 @@ jobs:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
+          pattern: '*-report' # evita el registro de build de Docker
           path: artifacts
       - name: Armar el sitio de reportes
         run: |
@@ -204,8 +205,8 @@ jobs:
               -e "s|__APP_URL__|${APP_URL}|g" \
               -e "s|__DATE__|$(date -u '+%Y-%m-%d %H:%M UTC')|g" \
               scripts/reports-index.html > site/index.html
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
       - id: pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
