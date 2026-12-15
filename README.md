@@ -13,8 +13,12 @@ API REST de tareas (Node.js + Express) creada para demostrar **API testing autom
 | Verificación post-deploy | Newman + k6 smoke | Mismas pruebas contra producción |
 | Artefactos públicos | **GHCR** + **GitHub Pages** | Imagen Docker y reportes HTML |
 
-🔗 **API en producción:** https://api-testing-tasks.onrender.com
-📊 **Reportes de pruebas:** https://laos19.github.io/API_Testing/
+- 🔗 **API en producción:** https://api-testing-tasks.onrender.com
+- 📊 **Reportes de pruebas:** https://laos19.github.io/API_Testing/
+- 📝 **Artículo:** [API Testing de punta a punta en Dev.to](https://dev.to/laos19/api-testing-de-punta-a-punta-newman-k6-github-actions-con-despliegue-automatico-y-gratuito-en-12f6)
+- 🎬 **Video (2 min):** https://youtu.be/3AEWXHWv6Ls
+
+[![Video: API Testing de punta a punta](https://img.youtube.com/vi/3AEWXHWv6Ls/hqdefault.jpg)](https://youtu.be/3AEWXHWv6Ls)
 
 ## Arquitectura del pipeline
 
