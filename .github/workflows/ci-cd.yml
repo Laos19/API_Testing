@@ -43,7 +43,7 @@ jobs:
             const n = (a) => (x.match(new RegExp(a+"=\"(\\d+)\"")) || [0,0])[1];
             console.log(`### 🧪 Newman\n| Tests | Fallidos | Errores |\n|---|---|---|\n| ${n("tests")} | ${n("failures")} | ${n("errors")} |`);
           ' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: newman-report
@@ -81,7 +81,7 @@ jobs:
             const d = s.http_req_duration, f = s.http_req_failed;
             console.log(`### ⚡ k6\n| Requests | p(95) | p(99) | Error rate |\n|---|---|---|---|\n| ${s.http_reqs.count} | ${d["p(95)"].toFixed(2)} ms | ${(d["p(99)"]||0).toFixed(2)} ms | ${(f.value*100).toFixed(2)} % |`);
           ' >> "$GITHUB_STEP_SUMMARY" || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: k6-report
@@ -170,7 +170,7 @@ jobs:
       - uses: grafana/setup-k6-action@v1
       - name: k6 smoke contra producción
         run: k6 run -e BASE_URL="$APP_URL" tests/k6/smoke.js
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: smoke-report
