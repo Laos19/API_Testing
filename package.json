@@ -18,7 +18,7 @@
   "keywords": ["api-testing", "newman", "postman", "k6", "github-actions", "render"],
   "license": "MIT",
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^5.3.0"
   },
   "devDependencies": {
     "newman": "^6.2.1",
