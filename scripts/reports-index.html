@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reportes de pruebas · Tasks API</title>
+  <style>
+    body { margin:0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; background:#0b1020; color:#e7ebff; }
+    main { max-width: 820px; margin: 0 auto; padding: 48px 20px; }
+    h1 { margin:0 0 6px; } p { color:#9aa6d6; }
+    a.card { display:block; text-decoration:none; color:inherit; background:#121a33; border:1px solid #24305a; border-radius:14px; padding:20px; margin:14px 0; transition: transform .15s, border-color .15s; }
+    a.card:hover { transform: translateY(-2px); border-color:#7c5cff; }
+    a.card h2 { margin:0 0 4px; font-size:1.1rem; } a.card span { color:#9aa6d6; font-size:.92rem; }
+    .meta { font-size:.85rem; } .meta a { color:#8fd3ff; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>📊 Reportes de pruebas</h1>
+  <p class="meta">Commit <b>__SHA__</b> · generado el __DATE__ · <a href="__RUN_URL__">ver ejecución en GitHub Actions</a> · <a href="__APP_URL__">API en producción</a></p>
+  <a class="card" href="newman.html"><h2>🧪 Newman · Pruebas funcionales (CI)</h2><span>Colección Postman ejecutada contra la API levantada en el runner.</span></a>
+  <a class="card" href="k6-load.html"><h2>⚡ k6 · Prueba de carga</h2><span>Dashboard web de k6: 20 VUs, latencias p95/p99, throughput y errores.</span></a>
+  <a class="card" href="newman-prod.html"><h2>🔥 Newman · Smoke test en producción</h2><span>La misma colección ejecutada contra Render después del despliegue.</span></a>
+</main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Blueprint de Render (Infraestructura como código).
+# El despliegue NO es automático al hacer push: lo dispara GitHub Actions
+# mediante un Deploy Hook SOLO si las pruebas funcionales y de carga pasan.
+services:
+  - type: web
+    name: api-testing-tasks
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: API_KEY
+        value: demo-key # demo pública; en un proyecto real usa un secreto (sync: false)
