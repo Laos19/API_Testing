@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tasks API · API Testing con Newman + k6</title>
+  <style>
+    :root { --bg:#0b1020; --card:#121a33; --line:#24305a; --text:#e7ebff; --muted:#9aa6d6; --accent:#7c5cff; --ok:#2ecc71; --warn:#f5a623; --err:#ff5c7a; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: radial-gradient(1200px 600px at 10% -10%, #2a1f6b 0%, transparent 60%), var(--bg); color:var(--text); }
+    main { max-width: 960px; margin: 0 auto; padding: 48px 20px 80px; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 8px; letter-spacing:-.02em; }
+    h1 span { background: linear-gradient(90deg, #a48bff, #39d0ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    p.lead { color: var(--muted); font-size: 1.1rem; max-width: 680px; }
+    .badges { display:flex; flex-wrap:wrap; gap:8px; margin: 20px 0 32px; }
+    .badge { border:1px solid var(--line); background: var(--card); padding: 6px 12px; border-radius: 999px; font-size: .85rem; color: var(--muted); }
+    .badge b { color: var(--text); }
+    .status { display:inline-flex; align-items:center; gap:8px; }
+    .dot { width:10px; height:10px; border-radius:50%; background: var(--warn); box-shadow: 0 0 12px var(--warn); }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 12px var(--ok); }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+    h2 { margin: 0 0 16px; font-size: 1.2rem; }
+    table { width:100%; border-collapse: collapse; font-size:.95rem; }
+    td, th { text-align:left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; }
+    code, pre { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; }
+    .m { font-weight:700; font-size:.8rem; padding:3px 8px; border-radius:6px; }
+    .GET{background:#123d2b;color:#5ef0a0}.POST{background:#3a2a0e;color:#ffc25c}.PATCH{background:#20244d;color:#9fb0ff}.DELETE{background:#43131f;color:#ff8aa0}
+    pre { background:#0a0f1f; border:1px solid var(--line); border-radius: 12px; padding: 16px; overflow:auto; color:#cfe1ff; font-size:.85rem; max-height: 320px; }
+    button { background: var(--accent); color:white; border:0; padding: 10px 16px; border-radius: 10px; font-weight:600; cursor:pointer; }
+    button:hover { filter: brightness(1.1); }
+    a { color: #8fd3ff; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 12px; }
+    .tile { border:1px solid var(--line); border-radius:12px; padding:16px; }
+    .tile h3 { margin:0 0 6px; font-size:1rem; } .tile p { margin:0; color:var(--muted); font-size:.9rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Tasks <span>API</span></h1>
+  <p class="lead">API REST de ejemplo para demostrar <b>API testing automatizado</b>: pruebas funcionales con <b>Postman/Newman</b>, pruebas de carga con <b>k6</b> y despliegue continuo con <b>GitHub Actions → Render</b>.</p>
+  <div class="badges">
+    <span class="badge status"><span class="dot" id="dot"></span><span id="health">Consultando estado…</span></span>
+    <span class="badge">Versión <b id="version">—</b></span>
+    <span class="badge"><a href="https://github.com/Laos19/API_Testing">Repositorio en GitHub</a></span>
+    <span class="badge"><a href="https://laos19.github.io/API_Testing/">Reportes de pruebas</a></span>
+  </div>
+
+  <section>
+    <h2>Endpoints</h2>
+    <table>
+      <tr><th>Método</th><th>Ruta</th><th>Descripción</th><th>Auth</th></tr>
+      <tr><td><span class="m GET">GET</span></td><td><code>/health</code></td><td>Estado y versión desplegada</td><td>—</td></tr>
+      <tr><td><span class="m GET">GET</span></td><td><code>/api/tasks?done=&amp;priority=</code></td><td>Lista tareas con filtros opcionales</td><td>—</td></tr>
+      <tr><td><span class="m GET">GET</span></td><td><code>/api/tasks/:id</code></td><td>Obtiene una tarea</td><td>—</td></tr>
+      <tr><td><span class="m POST">POST</span></td><td><code>/api/tasks</code></td><td>Crea una tarea <code>{ title, priority?, done? }</code></td><td><code>x-api-key</code></td></tr>
+      <tr><td><span class="m PATCH">PATCH</span></td><td><code>/api/tasks/:id</code></td><td>Actualiza campos de una tarea</td><td><code>x-api-key</code></td></tr>
+      <tr><td><span class="m DELETE">DELETE</span></td><td><code>/api/tasks/:id</code></td><td>Elimina una tarea</td><td><code>x-api-key</code></td></tr>
+    </table>
+    <p style="color:var(--muted);font-size:.9rem">API key de demostración: <code>demo-key</code>. Los datos viven en memoria y se reinician con cada despliegue.</p>
+  </section>
+
+  <section>
+    <h2>Pruébala en vivo</h2>
+    <button id="try">GET /api/tasks</button>
+    <pre id="out">Pulsa el botón para llamar a la API…</pre>
+  </section>
+
+  <section>
+    <h2>Estrategia de pruebas</h2>
+    <div class="grid">
+      <div class="tile"><h3>🧪 Funcionales</h3><p>18 requests y 86 aserciones con Newman: CRUD, contrato JSON Schema, validaciones, 401/404.</p></div>
+      <div class="tile"><h3>⚡ Carga</h3><p>k6 con 20 usuarios virtuales y thresholds (p95, tasa de error) como quality gate.</p></div>
+      <div class="tile"><h3>🚀 CI/CD</h3><p>GitHub Actions: pruebas → imagen Docker → deploy en Render → smoke tests en producción.</p></div>
+      <div class="tile"><h3>📊 Reportes</h3><p>Reportes HTML publicados automáticamente en GitHub Pages en cada ejecución.</p></div>
+    </div>
+  </section>
+</main>
+<script>
+  fetch('/health').then(r => r.json()).then(h => {
+    document.getElementById('dot').classList.add('ok');
+    document.getElementById('health').textContent = 'En línea · uptime ' + h.uptime + ' s';
+    document.getElementById('version').textContent = h.version;
+  }).catch(() => { document.getElementById('health').textContent = 'Sin respuesta'; });
+  document.getElementById('try').onclick = async () => {
+    const out = document.getElementById('out');
+    out.textContent = 'Cargando…';
+    const t0 = performance.now();
+    const r = await fetch('/api/tasks');
+    const body = await r.json();
+    out.textContent = `HTTP ${r.status} · ${Math.round(performance.now() - t0)} ms\n\n` + JSON.stringify(body, null, 2);
+  };
+</script>
+</body>
+</html>

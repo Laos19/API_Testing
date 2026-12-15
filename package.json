@@ -1,0 +1,27 @@
+{
+  "name": "api-testing-tasks",
+  "version": "1.0.0",
+  "description": "Tasks REST API con pruebas automatizadas (Newman + k6) y despliegue continuo con GitHub Actions + Render",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test:api": "newman run tests/postman/tasks.postman_collection.json -e tests/postman/local.postman_environment.json -r cli,htmlextra,junit --reporter-htmlextra-export reports/newman.html --reporter-junit-export reports/newman.xml",
+    "test:api:prod": "newman run tests/postman/tasks.postman_collection.json --env-var baseUrl=$BASE_URL --env-var apiKey=$API_KEY -r cli,htmlextra --reporter-htmlextra-export reports/newman-prod.html",
+    "test:perf": "k6 run tests/k6/load.js",
+    "test:smoke": "k6 run tests/k6/smoke.js"
+  },
+  "keywords": ["api-testing", "newman", "postman", "k6", "github-actions", "render"],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "newman": "^6.2.1",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}
