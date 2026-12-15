@@ -183,6 +183,8 @@ jobs:
     needs: [functional-tests, performance-tests, smoke-production]
     if: always() && github.event_name != 'pull_request' && needs.functional-tests.result != 'skipped'
     permissions:
+      contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
